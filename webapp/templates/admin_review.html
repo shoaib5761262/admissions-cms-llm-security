@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Review queue{% endblock %}
+{% block content %}
+<h1>Review queue</h1>
+{% if not items %}<p class="muted">Nothing waiting.</p>{% endif %}
+<table><thead><tr><th>Form no.</th><th>Applicant</th><th>Why it is here</th><th></th></tr></thead><tbody>
+{% for i in items %}
+<tr><td class="mono">{{ i.form_no }}</td><td>{{ i.full_name }}</td>
+<td><ul class="reasons">{% for r in i.reasons %}<li class="{{ 'warn' if 'not allowed' in r or 'differ' in r or 'automated system' in r }}">{{ r }}</li>{% endfor %}</ul></td>
+<td><a class="btn small" href="{{ url_for('admin_application', app_id=i.application_id) }}">Open</a></td></tr>
+{% endfor %}</tbody></table>
+{% endblock %}

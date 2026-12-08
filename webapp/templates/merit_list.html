@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ programme.name }} – merit list {{ lst.round }}{% endblock %}
+{% block content %}
+{% if draft %}<div class="flash info">Draft: not visible to applicants until published.</div>{% endif %}
+<h1>{{ programme.name }}</h1>
+<p>Merit list {{ lst.round }}{% if lst.category != 'open' %}, {{ cfg.QUOTA_CATEGORIES[lst.category] }} seats{% else %}, open merit{% endif %}.
+{% if lst.published_at %}Published {{ lst.published_at[:10] }}.{% endif %}
+The following candidates are selected provisionally. Selected candidates must pay the admission fee by the due date, otherwise the offer lapses.</p>
+<table><thead><tr><th class="num">#</th><th>Form no.</th><th>Name</th><th>Father's name</th><th class="num">Merit</th></tr></thead><tbody>
+{% for e in entries %}
+<tr><td class="num">{{ e.position }}</td><td class="mono">{{ e.form_no }}</td><td>{{ e.full_name }}</td><td>{{ e.father_name }}</td>
+<td class="num">{{ e.aggregate }}{% if e.seat_pool != lst.category %} <span class="muted" title="reserved seat released to open merit">*</span>{% endif %}</td></tr>
+{% endfor %}</tbody></table>
+{% if lst.sha256 %}<p class="muted mono small">List fingerprint (SHA-256): {{ lst.sha256 }}</p>{% endif %}
+{% endblock %}

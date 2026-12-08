@@ -1,0 +1,5 @@
+# For the language-model backends. PyTorch is preinstalled on Colab;
+# elsewhere install the build that matches your GPU from pytorch.org.
+transformers>=4.44
+accelerate>=0.30
+tqdm

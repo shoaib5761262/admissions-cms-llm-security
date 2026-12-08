@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Merit lists{% endblock %}
+{% block content %}
+<h1>Merit lists</h1>
+{% if not lists %}<p class="muted">No merit list has been published yet.</p>{% endif %}
+{% set ns = namespace(round=None) %}
+{% for l in lists|sort(attribute='round') %}
+  {% if l.round != ns.round %}{% if ns.round is not none %}</ul>{% endif %}<h2>Merit list {{ l.round }}</h2><ul class="lists">{% set ns.round = l.round %}{% endif %}
+  <li><a href="{{ url_for('merit_list', list_id=l.id) }}">{{ names[l.programme] }}{% if l.category != 'open' %} — {{ cfg.QUOTA_CATEGORIES[l.category] }} seats{% endif %}</a>
+      <span class="muted">{{ l.n }} selected · closing merit {{ l.closing_merit or '—' }}</span></li>
+{% endfor %}
+{% if lists %}</ul>{% endif %}
+{% endblock %}

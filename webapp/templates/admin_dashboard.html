@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Office dashboard{% endblock %}
+{% block content %}
+<h1>Admissions office</h1>
+<div class="kpis">
+{% for s in ['DRAFT','SUBMITTED','FEE_PAID','NEEDS_REVIEW','NEEDS_CORRECTION','VERIFIED','REJECTED'] %}
+  <div class="kpi"><span>{{ counts.get(s, 0) }}</span>{{ s.replace('_', ' ')|title }}</div>
+{% endfor %}
+</div>
+<div class="grid2">
+  <div class="card"><h3>1. Screening</h3>
+    <p>{{ counts.get('FEE_PAID', 0) }} paid application(s) waiting. Backend: <span class="mono">{{ backend }}</span>.</p>
+    <form method="post" action="{{ url_for('admin_screen') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn" {{ 'disabled' if not counts.get('FEE_PAID') }}>Screen waiting applications</button></form>
+    <p><a href="{{ url_for('admin_review') }}">Review queue ({{ reviews }})</a></p>
+  </div>
+  <div class="card"><h3>2. Merit list {{ next_round }}</h3>
+    {% if drafts %}
+      <p>Drafts ready for checking:</p><ul>{% for d in drafts %}<li><a href="{{ url_for('admin_draft', list_id=d.id) }}">{{ d.programme }} · {{ d.category }}</a> ({{ d.n }})</li>{% endfor %}</ul>
+      <form method="post" action="{{ url_for('admin_publish') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn">Publish all drafts</button></form>
+    {% endif %}
+    <form method="post" action="{{ url_for('admin_generate') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost">{{ 'Regenerate drafts' if drafts else 'Generate drafts' }}</button></form>
+    {% if reviews %}<p class="muted">{{ reviews }} application(s) are still in review and will not be considered until decided.</p>{% endif %}
+  </div>
+</div>
+<h2>Seats</h2>
+<table><thead><tr><th>Programme</th><th class="num">Seats</th><th class="num">Open vacancies</th><th class="num">Reserved vacancies</th></tr></thead><tbody>
+{% for s in seats %}<tr><td>{{ s.p.name }}</td><td class="num">{{ s.p.total_seats }}</td><td class="num">{{ s.vac.open }}</td><td class="num">{{ s.vac.values()|sum - s.vac.open }}</td></tr>{% endfor %}
+</tbody></table>
+<p class="muted">Offers: {% for k, n in offers.items() %}{{ k|title }} {{ n }}{{ ', ' if not loop.last }}{% else %}none yet{% endfor %}. <a href="{{ url_for('admin_audit') }}">Audit log</a></p>
+{% endblock %}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Admissions{% endblock %} · Campus Management System (prototype)</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="prototype">Research prototype with synthetic data. Not an official university system.</div>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="{{ url_for('index') }}">Campus Management System <span>Admissions {{ cfg.SESSION }}</span></a>
+    <nav>
+      <a href="{{ url_for('merit_lists') }}">Merit lists</a>
+      <a href="{{ url_for('check_result') }}">Check result</a>
+      {% if officer %}
+        <a href="{{ url_for('admin_dashboard') }}">Office</a>
+        <form method="post" action="{{ url_for('admin_logout') }}" class="inline"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="link">Log out ({{ officer }})</button></form>
+      {% elif logged_in %}
+        <a href="{{ url_for('dashboard') }}">My application</a>
+        <form method="post" action="{{ url_for('logout') }}" class="inline"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="link">Log out</button></form>
+      {% else %}
+        <a href="{{ url_for('login') }}">Log in</a>
+        <a class="btn small" href="{{ url_for('register') }}">Apply now</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ category }}">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="wrap foot">Prototype built for research on safe use of AI in university admissions. All applicants, marks and payments shown are synthetic.</footer>
+</body>
+</html>

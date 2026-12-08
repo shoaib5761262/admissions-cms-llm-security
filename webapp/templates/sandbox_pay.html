@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Sandbox bank{% endblock %}
+{% block content %}
+<div class="card sandbox">
+  <p class="tag">Sandbox bank · no real money</p>
+  <h2>Pay voucher {{ v.voucher_no }}</h2>
+  <p>Amount: <b>Rs. {{ "{:,}".format(v.amount) }}</b></p>
+  <p class="muted">When you confirm, this simulated bank sends a signed message to the CMS, the same way a real payment gateway would. The CMS checks the signature, the amount and the due date before accepting the payment.</p>
+  <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn">Confirm payment</button></form>
+</div>
+{% endblock %}

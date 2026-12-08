@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Voucher {{ v.voucher_no }}{% endblock %}
+{% block content %}
+<div class="voucher card">
+  <h2>Fee voucher</h2>
+  <dl>
+    <dt>Voucher number</dt><dd class="mono">{{ v.voucher_no }}</dd>
+    <dt>Applicant</dt><dd>{{ a.full_name }} ({{ a.form_no }})</dd>
+    <dt>Purpose</dt><dd>{{ 'Application processing fee' if v.purpose == 'processing' else 'Admission fee, ' ~ cfg.PROGRAMME_BY_CODE[v.programme].name }}</dd>
+    <dt>Amount</dt><dd>Rs. {{ "{:,}".format(v.amount) }}</dd>
+    <dt>Last date</dt><dd>{{ v.due_date }}</dd>
+    <dt>Status</dt><dd>{{ v.status|title }}</dd>
+  </dl>
+  <p class="muted">Pay at any branch of the designated bank or through online banking using the voucher number. The last digit is a check digit, so a mistyped number is refused.</p>
+  {% if v.status == 'UNPAID' %}<a class="btn" href="{{ url_for('sandbox_pay', voucher_no=v.voucher_no) }}">Pay online (sandbox bank)</a>{% endif %}
+</div>
+{% endblock %}

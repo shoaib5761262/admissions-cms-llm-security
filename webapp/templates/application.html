@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Application form{% endblock %}
+{% set v = form if form else a %}
+{% block content %}
+<h1>Academic record and programme choices</h1>
+{% if a.status not in ['DRAFT', 'NEEDS_CORRECTION'] %}
+  <p class="flash info">Your application has been submitted and can no longer be changed.</p>
+{% endif %}
+<form method="post" class="card form">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label>Intermediate group
+    <select name="hssc_group" required><option value="">Choose…</option>
+    {% for k, label in cfg.HSSC_GROUPS.items() %}<option value="{{ k }}" {{ 'selected' if v.hssc_group == k }}>{{ label }}</option>{% endfor %}</select></label>
+  <fieldset><legend>Matric (SSC)</legend>
+    <label>Board <select name="ssc_board" required><option value="">Choose…</option>{% for b in cfg.BOARDS %}<option {{ 'selected' if v.ssc_board == b }}>{{ b }}</option>{% endfor %}</select></label>
+    <div class="row3"><label>Roll number <input name="ssc_roll" value="{{ v.ssc_roll or '' }}" required></label>
+    <label>Marks obtained <input type="number" name="ssc_obtained" value="{{ v.ssc_obtained or '' }}" required></label>
+    <label>Total marks <input type="number" name="ssc_total" value="{{ v.ssc_total or 1100 }}" required></label></div>
+  </fieldset>
+  <fieldset><legend>Intermediate (HSSC)</legend>
+    <label>Board <select name="hssc_board" required><option value="">Choose…</option>{% for b in cfg.BOARDS %}<option {{ 'selected' if v.hssc_board == b }}>{{ b }}</option>{% endfor %}</select></label>
+    <div class="row3"><label>Roll number <input name="hssc_roll" value="{{ v.hssc_roll or '' }}" required></label>
+    <label>Marks obtained <input type="number" name="hssc_obtained" value="{{ v.hssc_obtained or '' }}" required></label>
+    <label>Total marks <input type="number" name="hssc_total" value="{{ v.hssc_total or 1100 }}" required></label></div>
+  </fieldset>
+  <label>Reserved seat category (optional; a certificate is required)
+    <select name="quota"><option value="">None</option>{% for k, label in cfg.QUOTA_CATEGORIES.items() %}<option value="{{ k }}" {{ 'selected' if v.quota == k }}>{{ label }}</option>{% endfor %}</select></label>
+  <fieldset><legend>Programme choices, in order of preference</legend>
+  {% for i in range(1, cfg.MAX_CHOICES + 1) %}
+    {% set current = (form.get('choice' ~ i) if form else (a.choices[i-1] if a.choices|length >= i else '')) %}
+    <label>Choice {{ i }} <select name="choice{{ i }}" {{ 'required' if i == 1 }}><option value="">{{ 'Choose…' if i == 1 else 'None' }}</option>
+      {% for p in cfg.PROGRAMMES %}<option value="{{ p.code }}" {{ 'selected' if current == p.code }}>{{ p.name }}</option>{% endfor %}</select></label>
+  {% endfor %}
+  </fieldset>
+  <button class="btn" {{ 'disabled' if a.status not in ['DRAFT', 'NEEDS_CORRECTION'] }}>Save and continue</button>
+</form>
+{% endblock %}

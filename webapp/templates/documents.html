@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Documents{% endblock %}
+{% block content %}
+<h1>Upload documents</h1>
+<p class="muted">Allowed file types: {{ allowed }}. Maximum {{ (cfg.MAX_UPLOAD_BYTES / 1048576)|int }} MB per file. Uploading again replaces the earlier file.</p>
+<table><thead><tr><th>Document</th><th>Uploaded file</th><th></th></tr></thead><tbody>
+{% for doc_type, label in required.items() %}
+<tr><td>{{ label }}</td>
+<td>{% if doc_type in a.documents %}<span class="ok">✓</span> {{ a.documents[doc_type].original_name }} <span class="muted">({{ (a.documents[doc_type].size_bytes / 1024)|round(1) }} KB)</span>{% else %}<span class="muted">Not uploaded</span>{% endif %}</td>
+<td>{% if a.status in ['DRAFT', 'NEEDS_CORRECTION'] %}
+<form method="post" enctype="multipart/form-data" class="upload"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<input type="hidden" name="doc_type" value="{{ doc_type }}"><input type="file" name="file" required><button class="btn small">Upload</button></form>{% endif %}</td></tr>
+{% endfor %}</tbody></table>
+<p><a class="btn ghost" href="{{ url_for('dashboard') }}">Back to my application</a></p>
+{% endblock %}

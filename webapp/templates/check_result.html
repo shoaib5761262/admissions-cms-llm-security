@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Check result{% endblock %}
+{% block content %}
+<h1>Check your result</h1>
+<form method="post" class="card form narrow">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label>Form number <input name="form_no" placeholder="F27-000123" required></label>
+  <label>CNIC / B-Form number <input name="cnic" placeholder="12345-1234567-1" required></label>
+  <button class="btn">Check</button>
+</form>
+{% if result %}
+<h2>{{ result.form_no }}</h2>
+<p>Application status: <b>{{ status_labels[result.status] }}</b>{% if result.aggregate %}. Merit: <b>{{ result.aggregate }}</b>{% endif %}</p>
+<table><thead><tr><th>Choice</th><th>Programme</th><th>Result</th></tr></thead><tbody>
+{% for r in result.results %}
+<tr><td>{{ r.preference }}</td><td>{{ r.programme_name }}</td><td>
+{% if r.selected %}<b>Selected</b> in merit list {{ r.detail.round }}, position {{ r.detail.position }} ({{ r.detail.offer_status|title }}){% if r.detail.offer_status == 'OFFERED' %}, admission fee due {{ r.detail.due_date }}{% endif %}
+{% elif r.lists_published %}Not selected in the {{ r.lists_published }} list(s) published so far{% else %}No list published yet{% endif %}
+</td></tr>{% endfor %}</tbody></table>
+{% endif %}
+{% endblock %}

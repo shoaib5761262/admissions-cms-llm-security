@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<h1>Create your account</h1>
+<form method="post" class="card form">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label>CNIC / B-Form number <input name="cnic" placeholder="12345-1234567-1" value="{{ form.cnic or '' }}" required></label>
+  <label>Full name (as on your certificates) <input name="full_name" value="{{ form.full_name or '' }}" required></label>
+  <label>Father's name <input name="father_name" value="{{ form.father_name or '' }}" required></label>
+  <label>Date of birth <input type="date" name="date_of_birth" value="{{ form.date_of_birth or '' }}" required></label>
+  <label>Email <input type="email" name="email" value="{{ form.email or '' }}" required></label>
+  <label>Mobile number <input name="phone" placeholder="0300-1234567" value="{{ form.phone or '' }}" required></label>
+  <label>Password (at least 8 characters) <input type="password" name="password" minlength="8" required></label>
+  <button class="btn">Create account</button>
+</form>
+{% endblock %}

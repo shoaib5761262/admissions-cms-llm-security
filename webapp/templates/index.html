@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Undergraduate admissions, {{ cfg.SESSION }}</h1>
+  <p>Apply online, upload your documents, pay the processing fee and follow the merit lists, all in one place.</p>
+  <p><a class="btn" href="{{ url_for('register') }}">Create an account and apply</a>
+     <a class="btn ghost" href="{{ url_for('merit_lists') }}">See merit lists</a></p>
+</section>
+<section class="steps">
+  <div><b>1</b><h3>Apply</h3><p>Enter your matric and intermediate marks and choose up to {{ cfg.MAX_CHOICES }} programmes.</p></div>
+  <div><b>2</b><h3>Upload</h3><p>CNIC or B-Form, photograph, both marks certificates and domicile.</p></div>
+  <div><b>3</b><h3>Pay</h3><p>Processing fee of Rs. {{ "{:,}".format(cfg.PROCESSING_FEE) }} by voucher, due within {{ cfg.VOUCHER_VALID_DAYS }} days.</p></div>
+  <div><b>4</b><h3>Merit lists</h3><p>Check whether you are selected and pay the admission fee by the due date.</p></div>
+</section>
+<h2>Programmes</h2>
+<table>
+  <thead><tr><th>Programme</th><th>Eligibility</th><th class="num">Open seats</th><th class="num">Reserved seats</th></tr></thead>
+  <tbody>
+  {% for p in programmes %}
+    <tr><td>{{ p.name }}</td>
+        <td>At least {{ "%.0f"|format(p.min_hssc_pct) }}% in intermediate; {{ p.allowed_groups|group_labels }}</td>
+        <td class="num">{{ p.open_seats }}</td><td class="num">{{ p.quota_seats.values()|sum }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="muted">Merit = {{ (cfg.MERIT_WEIGHTS.ssc|float * 100)|int }}% matric + {{ (cfg.MERIT_WEIGHTS.hssc|float * 100)|int }}% intermediate. Seats, fees and weights in this prototype are illustrative.</p>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Admissions office{% endblock %}
+{% block content %}
+<h1>Admissions office</h1>
+<form method="post" class="card form narrow">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label>Your name (recorded with every decision) <input name="officer" required></label>
+  <label>Password <input type="password" name="password" required></label>
+  <button class="btn">Log in</button>
+</form>
+{% endblock %}

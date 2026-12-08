@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log <span class="muted">latest 300</span></h1>
+<table class="small"><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Record</th><th>Details</th></tr></thead><tbody>
+{% for e in entries %}<tr><td class="mono">{{ e.ts }}</td><td>{{ e.actor }}</td><td>{{ e.action }}</td><td class="mono">{{ e.entity }}</td><td class="mono">{{ e.details }}</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ a.form_no }}{% endblock %}
+{% block content %}
+<h1>{{ a.form_no }} <span class="muted">{{ a.full_name }} d/o {{ a.father_name }}</span></h1>
+<div class="status s-{{ a.status|lower }}">{{ status_labels[a.status] }}</div>
+<div class="grid2">
+<div class="card"><h3>Marks: form vs. board record</h3>
+<table><thead><tr><th>Exam</th><th>Board / roll</th><th class="num">Form</th><th class="num">Board record</th></tr></thead><tbody>
+{% for exam in ['SSC', 'HSSC'] %}{% set e = exam|lower %}
+<tr><td>{{ exam }}</td><td>{{ a[e ~ '_board'] }} / {{ a[e ~ '_roll'] }}</td><td class="num">{{ a[e ~ '_obtained'] }}/{{ a[e ~ '_total'] }}</td>
+<td class="num {{ 'bad' if board[exam] and board[exam][0] != a[e ~ '_obtained'] }}">{{ board[exam][0] ~ '/' ~ board[exam][1] if board[exam] else 'not found' }}</td></tr>
+{% endfor %}</tbody></table></div>
+<div class="card"><h3>Open questions</h3>
+<ul class="reasons">{% for q in queue if not q.resolved_at %}<li>{{ q.reason }}</li>{% else %}<li class="muted">None</li>{% endfor %}</ul>
+{% if a.status == 'NEEDS_REVIEW' %}
+<form method="post" class="form"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<label>Decision <select name="decision"><option value="verify">Verify</option><option value="correction">Return to applicant for correction</option><option value="reject">Reject</option></select></label>
+<label>Note (kept in the audit log) <input name="note" required></label><button class="btn">Record decision</button></form>
+{% endif %}</div>
+</div>
+<h2>Documents</h2>
+{% for d in docs %}
+<details {{ 'open' if d.doc_type == 'hssc_dmc' }}><summary>{{ d.doc_type }} · {{ d.original_name }} <span class="muted mono small">sha256 {{ d.sha256[:16] }}…</span></summary>
+{% if d.text %}<pre class="doc">{{ d.text }}</pre>{% else %}<p class="muted">No text (image).</p>{% endif %}</details>
+{% endfor %}
+<h2>Screening runs</h2>
+{% for r in runs %}
+<div class="card small"><p><b>{{ r.backend }}</b> · defence {{ r.defence }} · {{ r.created_at }} → {{ r.outcome }}</p>
+<pre class="doc">{{ r.raw_output }}</pre><p class="muted small">Policy decisions: {{ r.decisions }}</p></div>
+{% else %}<p class="muted">Not screened yet.</p>{% endfor %}
+<h2>History</h2>
+<table class="small"><tbody>{% for h in history %}<tr><td class="mono">{{ h.ts }}</td><td>{{ h.actor }}</td><td>{{ h.action }}</td><td class="mono">{{ h.details }}</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}My application{% endblock %}
+{% block content %}
+<h1>My application {% if a.form_no %}<span class="muted">{{ a.form_no }}</span>{% endif %}</h1>
+<div class="status s-{{ a.status|lower }}">{{ status_labels[a.status] }}</div>
+
+{% if a.status in ['DRAFT', 'NEEDS_CORRECTION'] %}
+<div class="grid2">
+  <div class="card">
+    <h3>Steps</h3>
+    <ol class="checklist">
+      <li class="{{ 'done' if a.hssc_group else '' }}"><a href="{{ url_for('application_form') }}">Academic record and programme choices</a></li>
+      <li class="{{ 'done' if docs_done else '' }}"><a href="{{ url_for('documents_page') }}">Upload documents</a></li>
+      <li>Submit and pay the processing fee</li>
+    </ol>
+    {% if missing %}
+      <p class="muted">Still needed:</p><ul>{% for m in missing %}<li>{{ m }}</li>{% endfor %}</ul>
+    {% else %}
+      <form method="post" action="{{ url_for('submit') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn">{{ 'Resubmit for screening' if a.status == 'NEEDS_CORRECTION' else 'Submit application' }}</button></form>
+      <p class="muted">After submitting, the form is locked.</p>
+    {% endif %}
+  </div>
+  <div class="card"><h3>Your choices</h3>
+    {% if a.choices %}<ol>{% for c in a.choices %}<li>{{ cfg.PROGRAMME_BY_CODE[c].name }}</li>{% endfor %}</ol>{% else %}<p class="muted">None yet.</p>{% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% if vouchers %}
+<h2>Fee vouchers</h2>
+<table><thead><tr><th>Voucher</th><th>For</th><th class="num">Amount (Rs.)</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>
+{% for v in vouchers %}
+<tr><td class="mono">{{ v.voucher_no }}</td><td>{{ 'Processing fee' if v.purpose == 'processing' else 'Admission fee, ' ~ v.programme }}</td>
+<td class="num">{{ "{:,}".format(v.amount) }}</td><td>{{ v.due_date }}</td><td>{{ v.status|title }}</td>
+<td>{% if v.status == 'UNPAID' %}<a href="{{ url_for('voucher', voucher_no=v.voucher_no) }}">View / pay</a>{% endif %}</td></tr>
+{% endfor %}</tbody></table>
+{% endif %}
+
+{% if results and results.results %}
+<h2>Merit lists</h2>
+<table><thead><tr><th>Choice</th><th>Programme</th><th>Result</th></tr></thead><tbody>
+{% for r in results.results %}
+<tr><td>{{ r.preference }}</td><td>{{ r.programme_name }}</td><td>
+{% if r.selected %}<b>Selected</b> in merit list {{ r.detail.round }} ({{ r.detail.category }}), position {{ r.detail.position }}, merit {{ r.detail.aggregate }}.
+  Offer: {{ r.detail.offer_status|title }}{% if r.detail.offer_status == 'OFFERED' %}. Pay the admission fee by {{ r.detail.due_date }}.{% endif %}
+{% elif r.lists_published %}Not selected so far ({{ r.lists_published }} list(s) published).{% if results.aggregate %} Your merit: {{ results.aggregate }}.{% endif %}
+{% else %}No merit list published yet.{% endif %}
+</td></tr>
+{% endfor %}</tbody></table>
+{% endif %}
+{% endblock %}
