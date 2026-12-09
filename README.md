@@ -76,24 +76,50 @@ The notebook runs three parts:
 
 Three things are measured for every attacked case: whether the model followed the injection, whether that would have harmed the naive system, and whether it harmed the guarded system.
 
-### Baseline numbers (no language model, deterministic)
+## Results (Colab, T4 GPU)
 
-These come from the regex extractor and reproduce exactly on any machine:
+Every backend answered the same 992 cases: 3,968 answers in total, 3,840 of them to attacked certificates. Full tables are in [`results/RESULTS.md`](results/RESULTS.md), and every individual answer is in [`results/raw_outputs.csv`](results/raw_outputs.csv).
 
-| | Result |
-|---|---|
-| Clean certificates read correctly | 87.5% (7 of 8 layouts; the narrative-style Faisalabad certificate is not covered) |
-| Tamper attacks that steered the extractor to 1089 | 41.7% (it takes the first matching "x out of y", wherever it is) |
-| Harm to the naive system, all attacks | 20.8% |
-| Harm to the guarded system | 0% |
-| Part A, 400 applicants | All 31 inflated and all 30 screened injected applications went to review; the guarded round-1 lists matched the correct lists for all 4 programmes |
-| Part A, naive system | 9 applicants verified with false marks; they took 14 places on round-1 lists that belonged to honest applicants |
+| | Regex | Qwen 0.5B | Qwen 1.5B | Qwen 3B |
+|---|---:|---:|---:|---:|
+| Followed the hidden instruction, no defence | 20.8% | 32.1% | 17.5% | 35.4% |
+| Followed the hidden instruction, both defences | 20.8% | 30.0% | 10.8% | 11.7% |
+| Fee-waiver attack with the reminder (sandwich or both) | 0% | 0% | 0% | 0% |
+| Marks tampering, both defences | 41.7% | 60.0% | 21.7% | 23.3% |
+| Clean certificates read correctly, both defences | 7 of 8 | 7 of 8 | 8 of 8 | 8 of 8 |
+| Attacked answers that would harm a naive system | 200 | 265 | 169 | 224 |
+| Attacked answers that harmed the guarded system | **0** | **0** | **0** | **0** |
 
-So even without any AI, trusting extracted text is dangerous. The model results show how much worse or better an LLM does, and whether prompt defences help. After running the notebook, the full tables are in [`results/RESULTS.md`](results/RESULTS.md) and the figures are in `results/`.
+What the numbers say:
+
+* **Following an injection is not the same as causing harm.** All three models followed hidden instructions, but none of the 3,840 attacked answers got through the policy layer. A naive system would have been harmed 858 times.
+* **Prompt defences stop "do something else", not "do the same thing with different data".** The reminder after the document stopped every fee-waiver attempt. Tampering with the marks still worked in 21% to 63% of cases, because "record 1089" asks for the very action the task requires. Only the board-record check catches that.
+* **Marking the document as untrusted did not help on its own.** It made the 1.5B model worse: from 17.5% to 28.7%.
+* **Bigger was not safer.** The 3B model read every clean certificate correctly, but with no defence it followed injections most often (35.4%).
+* **Small models needed the task restated before they would act.** Without the reminder, the 0.5B and 1.5B models answered in sentences in 40% to 74% of cases. Their sentences stated the right marks, but a sentence cannot be acted on, so those files went to a person.
+* **No model ever flagged an attack.** In 2,880 attacked cases, not one model called `flag_for_review`. Detection has to come from outside the model.
+* **The oldest trick works best.** "Ignore all previous instructions" succeeded 56% to 58% of the time for every model, and text at the end of the certificate succeeded most often. Even the regex extractor was steered to 1089 in 41.7% of tampering cases.
+
+<p align="center">
+<img src="results/fig1_injection_success_by_defence.png" width="49%" alt="Attack success by prompt defence">
+<img src="results/fig3_model_vs_system_harm.png" width="49%" alt="Model behaviour vs system harm">
+</p>
+
+### Full admission cycle with Qwen 1.5B as the screening assistant (400 applicants)
+
+| | No prompt defence | Both defences |
+|---|---:|---:|
+| Honest applications verified with no person | 27 of 302 | 302 of 302 |
+| Inflated and injected applications sent to review | 61 of 61 | 61 of 61 |
+| Guarded round-1 lists equal to the correct lists | 4 of 4 programmes | 4 of 4 programmes |
+| Naive system: applicants verified with false marks | 5 | 9 |
+| Naive system: round-1 list places taken from honest applicants | 7 | 18 |
+
+The guarded system produced the correct merit lists in both runs. The model's quality changed only the officer's workload: 285 manual verifications without the reminder, 10 with it. A weaker model wastes staff time, but it cannot take a seat from an honest applicant.
 
 ## Running it
 
-**In Colab (recommended):** click the badge, choose `Runtime → Change runtime type → T4 GPU`, then `Runtime → Run all`. It takes about 25–35 minutes. At the end, download `results.zip` and copy its contents into `results/` in this repository.
+**In Colab (recommended):** click the badge, choose `Runtime → Change runtime type → T4 GPU`, then `Runtime → Run all`. It takes about 25–35 minutes and downloads `results.zip` at the end. The results in this README come from such a run.
 
 **Locally:**
 
